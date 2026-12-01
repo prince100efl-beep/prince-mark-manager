@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b65"><meta name="description" content="Carmel Marks Manager - school assessment and progress reports">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>Carmel Marks Manager</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">CM</div><div><strong>Carmel Marks Manager</strong><small>STUDENT ASSESSMENT SYSTEM</small></div></div>
+  <div class="top-actions"><span id="userLabel"></span><button id="logoutBtn" class="btn ghost hidden">Sign out</button></div>
+</header>
+<main>
+<section id="authView" class="auth-wrap">
+  <div class="hero"><div class="eyebrow">MOUNT CARMEL HIGH SCHOOL</div><h1>Every mark.<br><em>One clear picture.</em></h1><p>Manage assessments, track performance and prepare student progress reports from one place.</p></div>
+  <div class="panel auth-panel"><h2>Welcome</h2><p class="muted">Sign in with your school account.</p>
+    <label>Email address<input id="email" type="email" autocomplete="username" placeholder="teacher@school.com"></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Your password"></label>
+    <button id="loginBtn" class="btn primary full">Sign in</button>
+    <button id="signupBtn" class="btn secondary full">Create teacher account</button>
+    <p id="authMsg" class="message"></p>
+    <details><summary>First-time administrator setup</summary><p class="tiny">Create your account, then follow FIREBASE_SETUP.md to assign your account the administrator role in the Firestore database. Do not share your password or Firebase private credentials.</p></details>
+  </div>
+</section>
+
+<section id="appView" class="hidden">
+  <div class="welcome-row"><div><div class="eyebrow">SCHOOL ASSESSMENT WORKSPACE</div><h1 id="welcomeTitle">Dashboard</h1><p class="muted" id="welcomeSub">Your assessment overview</p></div><div class="pill" id="rolePill">Teacher</div></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="dashboard" class="active">Overview</button>
+    <button data-tab="marks">Enter marks</button>
+    <button data-tab="reports">Reports</button>
+    <button data-tab="students" class="admin-only">Students</button>
+    <button data-tab="exams" class="admin-only">Examinations</button>
+    <button data-tab="users" class="admin-only">Teacher access</button>
+  </nav>
+
+  <section id="tab-dashboard" class="tabpage">
+    <div class="stats">
+      <article class="stat"><span>Classes</span><b id="statClasses">3</b><small>10th A, 10th B, 10th C</small></article>
+      <article class="stat"><span>Students</span><b id="statStudents">—</b><small>Registered in the system</small></article>
+      <article class="stat"><span>Examinations</span><b id="statExams">—</b><small>Assessment records</small></article>
+      <article class="stat"><span>Subjects</span><b>7</b><small>Maximum 20 marks each</small></article>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h2>Getting started</h2><p class="muted">A simple workflow for every assessment.</p></div></div>
+      <div class="steps"><div><b>01</b><strong>Add students</strong><span>Register each student under 10th A, B or C.</span></div><div><b>02</b><strong>Create an exam</strong><span>Set the examination name and maximum marks.</span></div><div><b>03</b><strong>Enter marks</strong><span>Choose a class and subject. Save marks online.</span></div><div><b>04</b><strong>Print reports</strong><span>Export class sheets or individual progress cards.</span></div></div>
+    </div>
+    <div class="panel"><h2>Recent examinations</h2><div id="recentExams" class="empty">No examinations created yet.</div></div>
+  </section>
+
+  <section id="tab-students" class="tabpage hidden">
+    <div class="panel"><div class="panel-head"><div><h2>Student register</h2><p class="muted">Add students individually or paste a list of names.</p></div></div>
+      <div class="form-grid"><label>Class<select id="studentClass"><option>10th A</option><option>10th B</option><option>10th C</option></select></label><label>Admission number (optional)<input id="admissionNo" placeholder="e.g. 1001"></label><label class="span2">Student name<input id="studentName" placeholder="Enter full name"></label></div>
+      <button id="addStudentBtn" class="btn primary">Add student</button>
+      <hr><h3>Bulk add students</h3><p class="tiny muted">Enter one student name per line. Choose the class above. Duplicate names in the same class will be skipped.</p>
+      <textarea id="bulkNames" rows="5" placeholder="Ananya&#10;Rahul&#10;Sana"></textarea><button id="bulkAddBtn" class="btn secondary">Add names from list</button>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Registered students</h2><select id="studentFilter"><option>All classes</option><option>10th A</option><option>10th B</option><option>10th C</option></select></div><div id="studentTable"></div></div>
+  </section>
+
+  <section id="tab-exams" class="tabpage hidden">
+    <div class="panel"><h2>Create examination</h2><p class="muted">Create a separate marks register for each assessment.</p>
+      <div class="form-grid"><label class="span2">Examination name<input id="examName" placeholder="e.g. Formative Assessment 1"></label><label>Maximum marks per subject<input id="examMax" type="number" min="1" max="100" value="20"></label><label>Academic year<input id="academicYear" value="2026–2027"></label></div>
+      <button id="createExamBtn" class="btn primary">Create examination</button><p id="examMsg" class="message"></p>
+    </div>
+    <div class="panel"><h2>Examination list</h2><div id="examTable"></div></div>
+  </section>
+
+  <section id="tab-marks" class="tabpage hidden">
+    <div class="panel"><h2>Marks entry</h2><p class="muted">Select an examination, class and subject. Changes are saved to the shared school database.</p>
+      <div class="form-grid three"><label>Examination<select id="marksExam"></select></label><label>Class<select id="marksClass"><option>10th A</option><option>10th B</option><option>10th C</option></select></label><label>Subject<select id="marksSubject"></select></label></div>
+      <div class="toolbar"><span id="marksInfo" class="tiny muted"></span><button id="saveMarksBtn" class="btn primary">Save marks</button></div>
+      <div id="marksEntry" class="empty">Choose an examination to begin.</div><p id="marksMsg" class="message"></p>
+    </div>
+  </section>
+
+  <section id="tab-reports" class="tabpage hidden">
+    <div class="panel"><h2>Reports & exports</h2><p class="muted">Generate a class result sheet or an individual student progress card.</p>
+      <div class="form-grid three"><label>Examination<select id="reportExam"></select></label><label>Class<select id="reportClass"><option>10th A</option><option>10th B</option><option>10th C</option></select></label><label>Student<select id="reportStudent"></select></label></div>
+      <div class="report-actions"><button id="classPreviewBtn" class="btn primary">Preview class result</button><button id="studentPreviewBtn" class="btn secondary">Preview progress card</button></div>
+      <div id="reportPreview" class="report-preview empty">Choose the report type to preview.</div>
+      <div class="export-row"><button id="pdfBtn" class="btn secondary" disabled>Export PDF</button><button id="wordBtn" class="btn secondary" disabled>Export Word</button><button id="excelBtn" class="btn secondary" disabled>Export Excel</button><button id="printBtn" class="btn ghost" disabled>Print</button></div>
+    </div>
+  </section>
+
+  <section id="tab-users" class="tabpage hidden">
+    <div class="panel"><h2>Teacher access</h2><p class="muted">Teachers first create an account from the sign-in screen. Enter their registered email here to approve them as teachers. Only the administrator can approve accounts.</p>
+      <label>Teacher email address<input id="teacherEmail" type="email" placeholder="teacher@school.com"></label><button id="approveTeacherBtn" class="btn primary">Approve teacher</button><p id="userMsg" class="message"></p>
+      <hr><h3>Approved teachers</h3><div id="teacherTable"></div>
+    </div>
+  </section>
+</section>
+</main>
+<footer>Love · Truth · Service <span> | </span> Carmel Marks Manager</footer>
+<div id="toast" class="toast"></div>
+<script type="module" src="app.js"></script>
+</body></html>
